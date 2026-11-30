@@ -130,36 +130,33 @@ async function runClassicResearchNative(page,{reopen=false,legacy=false,expectEx
  console.log(JSON.stringify({nativeResearch:true,reopen,legacy,expectExisting,customOrigin:page.url(),numericWorker:true,inspectorD9:true,pinned:true,primaryWorkspace:!legacy,topicTabs:!legacy,isolatedLibraries:true,releasedWorker:true}));
 }
 
-async function verifyRingplane(page,{reopen}){
- const lab=page.locator('#research-workspace');
- const expected=reopen?'classic':'ringplane';
+async function verifyConsoleLayouts(page,{reopen,expectExisting}){
+ const lab=page.locator('#research-workspace'), expected=expectExisting&&!reopen?'board':'classic';
+ await lab.locator('.research-lab-layout').waitFor();
  await page.locator(`[data-layout-choice="${expected}"][aria-pressed=true]`).waitFor();
- const choose=async layout=>{
+ const composer=lab.locator('#research-question'),initial=await composer.inputValue();
+ await composer.fill('Retain this console draft');
+ for(const layout of ['vector','board','classic']){
   await page.locator(`[data-layout-choice="${layout}"]`).click();
   await page.locator(`#research-workspace[data-lab-layout="${layout}"]`).waitFor();
- };
- if(reopen)await choose('ringplane');
- await lab.locator('.ring-hero').waitFor();
- const art=await lab.locator('.ring-hero').evaluate(async hero=>{
-  const image=new Image();image.src='/assets/research/ringplane.webp';await image.decode();
-  return {width:image.naturalWidth,painted:getComputedStyle(hero).backgroundImage.includes('ringplane.webp')};
- });
- if(!art.painted||art.width<1000)throw Error('Ringplane Saturn artwork was unavailable');
- await lab.locator('.ring-fold summary').filter({hasText:'People'}).click();
- await lab.locator('#research-add-data').click();
- const panel=lab.getByRole('region',{name:'Add data'});
- await panel.waitFor();
- if(await panel.evaluate(el=>getComputedStyle(el.parentElement).position)==='fixed')throw Error('Ringplane data editor is floating');
- await panel.getByRole('button',{name:'Close Add data'}).click();
- const composer=lab.locator('#research-question'),initial=await composer.inputValue();
- await composer.fill('Ringplane draft');
- await choose('classic');
- if(await composer.inputValue()!=='Ringplane draft')throw Error('Layout switch lost the question');
+  await lab.locator('.research-members #research-member-search').waitFor();
+  await lab.locator('.research-lab-history').waitFor();
+  if(await composer.inputValue()!=='Retain this console draft')throw Error('Layout switch lost the question');
+  if(layout==='classic')continue;
+  const font=layout==='vector'?'Station Mono':'Board Type';
+  const loaded=await page.evaluate(async name=>(await document.fonts.load(`14px "${name}"`)).some(face=>face.status==='loaded'),font);
+  if(!loaded)throw Error('Bundled console font unavailable: '+font);
+  await lab.locator('#research-add-data').click();
+  const panel=lab.getByRole('region',{name:'Add data'});
+  await panel.waitFor();
+  if(await panel.evaluate(el=>getComputedStyle(el.parentElement).position)==='fixed')throw Error('Console data editor is floating');
+  await panel.getByRole('button',{name:'Close Add data'}).click();
+ }
  await composer.fill(initial);
- console.log(JSON.stringify({nativeRingplane:true,reopen,initialLayout:expected,inlineData:true,retainedDraft:true,...art}));
+ console.log(JSON.stringify({nativeConsoles:true,reopen,initialLayout:expected,threeLayouts:true,bundledFonts:true,inlineData:true,retainedDraft:true}));
 }
 
-async function runLabResearchNative(page,{reopen=false,expectExisting=false,expectLegacyPin=false,expectLauncher=false,expectTopicPanels=false,verifyPresentation=false,ringplaneSupported=true}={}){
+async function runLabResearchNative(page,{reopen=false,expectExisting=false,expectLegacyPin=false,expectLauncher=false,expectTopicPanels=false,verifyPresentation=false,consoleLayoutsSupported=true}={}){
  const title='Native Research Smoke',datasetTitle='Native CSV evidence';
  const question='Distribution of Moon signs where Minutes played >= 10';
  const original=await page.evaluate(()=>({
@@ -216,7 +213,8 @@ async function runLabResearchNative(page,{reopen=false,expectExisting=false,expe
  }
  await page.locator('#continue-research').click();
  await page.locator('#research-question').waitFor();
- if(ringplaneSupported)await verifyRingplane(page,{reopen});
+ if(consoleLayoutsSupported)await verifyConsoleLayouts(page,{reopen,expectExisting});
+ else if(await page.locator('[data-layout-choice="classic"]').count())await page.locator('[data-layout-choice="classic"]').click();
  const labTopic=page.locator(`[data-r-lab-topic="${topic.id}"]`);
  const hasLauncher=await page.locator('#research-lab-topics').count()>0;
  if(expectLauncher&&!hasLauncher)throw Error('Expected native Research Lab launcher and topic list');
