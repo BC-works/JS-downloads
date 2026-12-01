@@ -302,6 +302,16 @@ async function runLabResearchNative(page,{reopen=false,expectExisting=false,expe
   const followupBox=await page.locator('.research-lab-followup').boundingBox();
   const resultBox=await page.locator('.research-result-heading').boundingBox();
   if(!followupBox||!resultBox||followupBox.x<=resultBox.x+resultBox.width)throw Error('The follow-up composer is not beside the result');
+  await page.locator('[data-layout-choice="vector"]').click();
+  const desk=await page.locator('.station-logbook .research-lab-followup').boundingBox();
+  const monitor=await page.locator('.station-monitor').boundingBox();
+  if(!desk||desk.width>400||!monitor||desk.x<monitor.x+monitor.width-1)throw Error('Vector follow-up exceeds its side desk or overlaps the result');
+  await page.locator('#research-question').fill('which nakshatra has the highest frequency here');
+  await page.locator('#research-query-form button[type=submit]').click();
+  await page.locator('.research-review-question').filter({hasText:'Show how often Moon nakshatras occur.'}).waitFor();
+  await page.getByRole('button',{name:'Close interpretation'}).click();
+  await page.locator('[data-layout-choice="classic"]').click();
+  console.log(JSON.stringify({nativeContextualFrequency:true,sidebarWidth:desk.width}));
   const followup="What nakshatras are most common among these guys, any planet doesn't matter.";
   const composer=page.locator('#research-question');
   await composer.fill(followup);
