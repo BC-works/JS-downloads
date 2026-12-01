@@ -96,7 +96,7 @@ let phase='launch';const watchdog=setTimeout(()=>{console.error('Native smoke ti
   }
   phase='update dialog';console.log('SMOKE update dialog');await page.locator('[data-menu=Help]').click();await page.locator('[data-menu-action=check-updates]').click();await page.waitForSelector('.native-update-dialog');
   if(await page.locator('.native-update-dialog footer button').count()!==1)throw Error('Update dialog has no bottom action');await page.locator('[data-update-close]').click();
-  if(baseline)await page.evaluate(()=>localStorage.setItem('jyotish-studio.research-lab.layout.v1','ringplane'));
+  if(baseline)await page.evaluate(()=>localStorage.setItem('jyotish-studio.research-lab.layout.v1','board'));
   if(errors.length)throw Error(errors.join('; '));console.log(JSON.stringify({windowsNative:true,mode:process.argv[4],appVersion:expectedVersion,offlineBce:true,localData:true,nodeDisabled:true,updaterBridge:true,releaseDialog:true}));
  }finally{phase='closing';console.log('SMOKE closing');await app.close();clearTimeout(watchdog);console.log('SMOKE closed');}
 })().catch(error=>{console.error(error.stack);process.exit(1);});

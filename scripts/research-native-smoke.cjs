@@ -132,7 +132,7 @@ async function runClassicResearchNative(page,{reopen=false,legacy=false,expectEx
 
 async function verifyConsoleLayouts(page,{reopen,expectExisting}){
  const lab=page.locator('#research-workspace'), expected=expectExisting&&!reopen?'board':'classic';
- await lab.locator('.research-lab-layout').waitFor();
+ await lab.locator('.research-lab-layout,.station-bench').waitFor();
  await page.locator(`[data-layout-choice="${expected}"][aria-pressed=true]`).waitFor();
  const composer=lab.locator('#research-question'),initial=await composer.inputValue();
  await composer.fill('Retain this console draft');
@@ -143,6 +143,10 @@ async function verifyConsoleLayouts(page,{reopen,expectExisting}){
   await lab.locator('.research-lab-history').waitFor();
   if(await composer.inputValue()!=='Retain this console draft')throw Error('Layout switch lost the question');
   if(layout==='classic')continue;
+  const bench=lab.locator(layout==='board'?'.board-bench':'.vector-bench');
+  const scope=await bench.locator('.station-calendar').boundingBox();
+  const people=await bench.locator('.research-members').boundingBox();
+  if(!scope||!people||(layout==='board'?scope.y+scope.height>people.y+1:scope.x+scope.width>people.x+1))throw Error('Console workstation geometry missing: '+layout);
   const font=layout==='vector'?'Station Mono':'Board Type';
   const loaded=await page.evaluate(async name=>(await document.fonts.load(`14px "${name}"`)).some(face=>face.status==='loaded'),font);
   if(!loaded)throw Error('Bundled console font unavailable: '+font);
@@ -153,7 +157,7 @@ async function verifyConsoleLayouts(page,{reopen,expectExisting}){
   await panel.getByRole('button',{name:'Close Add data'}).click();
  }
  await composer.fill(initial);
- console.log(JSON.stringify({nativeConsoles:true,reopen,initialLayout:expected,threeLayouts:true,bundledFonts:true,inlineData:true,retainedDraft:true}));
+ console.log(JSON.stringify({nativeConsoles:true,reopen,initialLayout:expected,threeLayouts:true,distinctWorkstations:true,bundledFonts:true,inlineData:true,retainedDraft:true}));
 }
 
 async function runLabResearchNative(page,{reopen=false,expectExisting=false,expectLegacyPin=false,expectLauncher=false,expectTopicPanels=false,verifyPresentation=false,consoleLayoutsSupported=true}={}){
