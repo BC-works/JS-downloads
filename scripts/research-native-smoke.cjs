@@ -142,6 +142,8 @@ async function verifyConsoleLayouts(page,{reopen,expectExisting}){
   await lab.locator('.research-members #research-member-search').waitFor();
   await lab.locator('.research-lab-history').waitFor();
   if(await composer.inputValue()!=='Retain this console draft')throw Error('Layout switch lost the question');
+  const panelHeight=await lab.locator('.research-lab-prompt').evaluate(el=>el.getBoundingClientRect().height);
+  if(panelHeight>160)throw Error('Initial question panel is unexpectedly tall: '+layout+' '+panelHeight);
   if(layout==='classic')continue;
   const bench=lab.locator(layout==='board'?'.board-bench':'.vector-bench');
   const scope=await bench.locator('.station-calendar').boundingBox();
@@ -157,7 +159,7 @@ async function verifyConsoleLayouts(page,{reopen,expectExisting}){
   await panel.getByRole('button',{name:'Close Add data'}).click();
  }
  await composer.fill(initial);
- console.log(JSON.stringify({nativeConsoles:true,reopen,initialLayout:expected,threeLayouts:true,distinctWorkstations:true,bundledFonts:true,inlineData:true,retainedDraft:true}));
+ console.log(JSON.stringify({nativeConsoles:true,reopen,initialLayout:expected,threeLayouts:true,distinctWorkstations:true,compactPrompts:true,bundledFonts:true,inlineData:true,retainedDraft:true}));
 }
 
 async function runLabResearchNative(page,{reopen=false,expectExisting=false,expectLegacyPin=false,expectLauncher=false,expectTopicPanels=false,verifyPresentation=false,consoleLayoutsSupported=true}={}){
