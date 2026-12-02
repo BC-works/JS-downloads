@@ -324,6 +324,24 @@ async function runLabResearchNative(page,{reopen=false,expectExisting=false,expe
   const subtopicId=await subtopic.getAttribute('data-r-prompt');
   const sequence=await page.locator('[data-r-thread-step]').evaluateAll(steps=>steps.map(step=>step.dataset.rThreadStep));
   if(sequence.length!==2||sequence[0]!==savedId||sequence[1]!==subtopicId)throw Error('The saved follow-up did not stay below its parent');
+  await page.locator('[data-layout-choice="vector"]').click();
+  const caption=page.locator('.console-result-caption'), subjectBar=page.locator('.console-subject-bar');
+  await caption.getByRole('heading',{name:followup}).waitFor();
+  const [subjectBox,stageBox,captionBox,monitorBox]=await Promise.all([
+   subjectBar.boundingBox(),page.locator('.research-lab-stage').boundingBox(),
+   caption.boundingBox(),page.locator('.research-lab-analysis').boundingBox()
+  ]);
+  for(const [box,area] of [[subjectBox,stageBox],[captionBox,monitorBox]]){
+   if(!box||!area||box.width>=area.width-20||Math.abs(box.x+box.width/2-area.x-area.width/2)>3)
+    throw Error('Research subject or topic heading is not compact and centered');
+  }
+  await caption.locator('summary').click();
+  await caption.locator('[data-r-followup-origin] button').waitFor();
+  await caption.locator('summary').click();
+  if(await caption.getByRole('button',{name:'Parent topic'}).getAttribute('data-r-prompt')!==savedId)
+   throw Error('Compact result header lost its parent topic');
+  console.log(JSON.stringify({nativeCompactHeadings:true,reopen,subjectWidth:subjectBox.width,captionHeight:captionBox.height}));
+  await page.locator('[data-layout-choice="classic"]').click();
   await page.getByRole('tab',{name:'Search topics'}).click();
   await page.getByRole('searchbox',{name:'Search topics in this subject'}).fill('planet doesn');
   await page.locator(`.research-topic-search-panel [data-r-prompt="${subtopicId}"]`).click();
