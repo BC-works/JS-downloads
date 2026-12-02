@@ -325,22 +325,36 @@ async function runLabResearchNative(page,{reopen=false,expectExisting=false,expe
   const sequence=await page.locator('[data-r-thread-step]').evaluateAll(steps=>steps.map(step=>step.dataset.rThreadStep));
   if(sequence.length!==2||sequence[0]!==savedId||sequence[1]!==subtopicId)throw Error('The saved follow-up did not stay below its parent');
   await page.locator('[data-layout-choice="vector"]').click();
-  const caption=page.locator('.console-result-caption'), subjectBar=page.locator('.console-subject-bar');
+  const caption=page.locator('.console-result-caption');
   await caption.getByRole('heading',{name:followup}).waitFor();
-  const [subjectBox,stageBox,captionBox,monitorBox]=await Promise.all([
-   subjectBar.boundingBox(),page.locator('.research-lab-stage').boundingBox(),
-   caption.boundingBox(),page.locator('.research-lab-analysis').boundingBox()
-  ]);
-  for(const [box,area] of [[subjectBox,stageBox],[captionBox,monitorBox]]){
-   if(!box||!area||box.width>=area.width-20||Math.abs(box.x+box.width/2-area.x-area.width/2)>3)
-    throw Error('Research subject or topic heading is not compact and centered');
-  }
+  const previousSize=page.viewportSize()||await page.evaluate(()=>({width:innerWidth,height:innerHeight}));
+  let headingSizes;
+  try{
+   await page.setViewportSize({width:1440,height:900});
+   headingSizes=await page.evaluate(async()=>{
+    await document.fonts.ready;
+    await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+    function measure(selector,container){
+     const rect=document.querySelector(selector).getBoundingClientRect();
+     const region=document.querySelector(container),style=getComputedStyle(region);
+     const start=parseFloat(style.paddingLeft),end=parseFloat(style.paddingRight);
+     const available=region.clientWidth-start-end;
+     const center=region.getBoundingClientRect().left+region.clientLeft+start+available/2;
+     return {selector,width:rect.width,height:rect.height,available,centerError:Math.abs(rect.x+rect.width/2-center)};
+    }
+    return [measure('.console-subject-bar','.research-lab-stage'),measure('.console-result-caption','.research-results')];
+   });
+   for(const size of headingSizes){
+    if(size.width>=size.available-20||size.centerError>2)
+     throw Error('Research heading geometry: '+JSON.stringify(size));
+   }
+  }finally{await page.setViewportSize(previousSize);}
   await caption.locator('summary').click();
   await caption.locator('[data-r-followup-origin] button').waitFor();
   await caption.locator('summary').click();
   if(await caption.getByRole('button',{name:'Parent topic'}).getAttribute('data-r-prompt')!==savedId)
    throw Error('Compact result header lost its parent topic');
-  console.log(JSON.stringify({nativeCompactHeadings:true,reopen,subjectWidth:subjectBox.width,captionHeight:captionBox.height}));
+  console.log(JSON.stringify({nativeCompactHeadings:true,reopen,subjectWidth:headingSizes[0].width,captionHeight:headingSizes[1].height}));
   await page.locator('[data-layout-choice="classic"]').click();
   await page.getByRole('tab',{name:'Search topics'}).click();
   await page.getByRole('searchbox',{name:'Search topics in this subject'}).fill('planet doesn');
