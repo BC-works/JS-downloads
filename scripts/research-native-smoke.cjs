@@ -143,13 +143,20 @@ async function verifyConsoleLayouts(page,{reopen,expectExisting}){
   await lab.locator('.research-lab-history').waitFor();
   if(await composer.inputValue()!=='Retain this console draft')throw Error('Layout switch lost the question');
   const desk=await lab.locator('.is-subject-composer').boundingBox();
-  if(!desk||desk.width>321||Math.abs(desk.width-desk.height)>2)throw Error('Expected square subject composer: '+layout+' '+JSON.stringify(desk));
+  if(layout==='vector'){
+   const overview=await lab.locator('.research-subject-overview').boundingBox();
+   if(!desk||!overview||Math.abs(desk.width-overview.width)>1||Math.abs(desk.x-overview.x)>1||desk.width>861||desk.y+desk.height>overview.y)
+    throw Error('Vector composer and overview do not align: '+JSON.stringify({desk,overview}));
+   const calendar=lab.locator('.vector-calendar-details');
+   if(await calendar.getAttribute('open')===null)await calendar.locator('summary').click();
+  }else if(!desk||desk.width>321||Math.abs(desk.width-desk.height)>2)throw Error('Expected square subject composer: '+layout+' '+JSON.stringify(desk));
   if(layout==='classic')continue;
   const bench=lab.locator(layout==='board'?'.board-bench':'.vector-bench');
   const scope=await bench.locator('.station-calendar').boundingBox();
   const people=await bench.locator('.research-members').boundingBox();
   if(!scope||!people||(layout==='board'?scope.y+scope.height>people.y+1:scope.x+scope.width>people.x+1))throw Error('Console workstation geometry missing: '+layout);
-  const font=layout==='vector'?'Station Mono':'Board Type';
+  const font=layout==='vector'?'Barlow Condensed':'Board Type';
+  if(layout==='vector'&&!(await composer.evaluate(el=>getComputedStyle(el).fontFamily)).includes(font))throw Error('Vector writing font is missing');
   const loaded=await page.evaluate(async name=>(await document.fonts.load(`14px "${name}"`)).some(face=>face.status==='loaded'),font);
   if(!loaded)throw Error('Bundled console font unavailable: '+font);
   await lab.locator('#research-add-data').click();
@@ -159,7 +166,7 @@ async function verifyConsoleLayouts(page,{reopen,expectExisting}){
   await panel.getByRole('button',{name:'Close Add data'}).click();
  }
  await composer.fill(initial);
- console.log(JSON.stringify({nativeConsoles:true,reopen,initialLayout:expected,threeLayouts:true,distinctWorkstations:true,squareSubjectDesk:true,bundledFonts:true,inlineData:true,retainedDraft:true}));
+ console.log(JSON.stringify({nativeConsoles:true,reopen,initialLayout:expected,threeLayouts:true,distinctWorkstations:true,alignedVectorDesk:true,bundledFonts:true,inlineData:true,retainedDraft:true}));
 }
 
 async function runLabResearchNative(page,{reopen=false,expectExisting=false,expectLegacyPin=false,expectLauncher=false,expectTopicPanels=false,verifyPresentation=false,consoleLayoutsSupported=true}={}){
@@ -342,7 +349,7 @@ async function runLabResearchNative(page,{reopen=false,expectExisting=false,expe
      const center=region.getBoundingClientRect().left+region.clientLeft+start+available/2;
      return {selector,width:rect.width,height:rect.height,available,centerError:Math.abs(rect.x+rect.width/2-center)};
     }
-    return [measure('.console-subject-bar','.research-lab-stage'),measure('.console-result-caption','.research-results')];
+    return [measure('.console-subject-bar [role=tablist]','.console-subject-bar'),measure('.console-result-caption','.research-results')];
    });
    for(const size of headingSizes){
     if(size.width>=size.available-20||size.centerError>2)
@@ -354,7 +361,7 @@ async function runLabResearchNative(page,{reopen=false,expectExisting=false,expe
   await page.locator('.console-result-details summary').click();
   if(await caption.getByRole('button',{name:'Parent topic'}).getAttribute('data-r-prompt')!==savedId)
    throw Error('Compact result header lost its parent topic');
-  console.log(JSON.stringify({nativeCompactHeadings:true,reopen,subjectWidth:headingSizes[0].width,captionHeight:headingSizes[1].height}));
+  console.log(JSON.stringify({nativeCompactHeadings:true,reopen,subjectTabsWidth:headingSizes[0].width,captionHeight:headingSizes[1].height}));
   await page.locator('[data-layout-choice="classic"]').click();
   await page.getByRole('tab',{name:'Search topics'}).click();
   await page.getByRole('searchbox',{name:'Search topics in this subject'}).fill('planet doesn');
