@@ -136,17 +136,17 @@ async function verifyConsoleLayouts(page,{reopen,expectExisting}){
  await page.locator(`[data-layout-choice="${expected}"][aria-pressed=true]`).waitFor();
  const composer=lab.locator('#research-question'),initial=await composer.inputValue();
  await composer.fill('Retain this console draft');
- for(const layout of ['vector','board','classic']){
+ for(const layout of ['vector','board','reference','classic']){
   await page.locator(`[data-layout-choice="${layout}"]`).click();
   await page.locator(`#research-workspace[data-lab-layout="${layout}"]`).waitFor();
   await lab.locator('.research-members #research-member-search').waitFor();
   await lab.locator('.research-lab-history').waitFor();
   if(await composer.inputValue()!=='Retain this console draft')throw Error('Layout switch lost the question');
   const desk=await lab.locator('.is-subject-composer').boundingBox();
-  if(layout==='vector'){
+  if(layout==='reference'){
    const overview=await lab.locator('.research-subject-overview').boundingBox();
    if(!desk||!overview||Math.abs(desk.width-overview.width)>1||Math.abs(desk.x-overview.x)>1||desk.width>861||desk.y+desk.height>overview.y)
-    throw Error('Vector composer and overview do not align: '+JSON.stringify({desk,overview}));
+    throw Error('Reference Desk composer and overview do not align: '+JSON.stringify({desk,overview}));
    const calendar=lab.locator('.vector-calendar-details');
    if(await calendar.getAttribute('open')===null)await calendar.locator('summary').click();
   }else if(!desk||desk.width>321||Math.abs(desk.width-desk.height)>2)throw Error('Expected square subject composer: '+layout+' '+JSON.stringify(desk));
@@ -155,8 +155,12 @@ async function verifyConsoleLayouts(page,{reopen,expectExisting}){
   const scope=await bench.locator('.station-calendar').boundingBox();
   const people=await bench.locator('.research-members').boundingBox();
   if(!scope||!people||(layout==='board'?scope.y+scope.height>people.y+1:scope.x+scope.width>people.x+1))throw Error('Console workstation geometry missing: '+layout);
-  const font=layout==='vector'?'Barlow Condensed':'Board Type';
-  if(layout==='vector'&&!(await composer.evaluate(el=>getComputedStyle(el).fontFamily)).includes(font))throw Error('Vector writing font is missing');
+  const font=layout==='reference'?'Barlow Condensed':layout==='vector'?'Station Mono':'Board Type';
+  if(layout==='reference'){
+   if(!(await composer.evaluate(el=>getComputedStyle(el).fontFamily)).includes(font))throw Error('Reference Desk writing font is missing');
+   const rim=await lab.locator('.is-subject-composer').evaluate(el=>getComputedStyle(el).backgroundImage);
+   if(!rim.includes('gradient'))throw Error('Reference Desk copper border is missing');
+  }
   const loaded=await page.evaluate(async name=>(await document.fonts.load(`14px "${name}"`)).some(face=>face.status==='loaded'),font);
   if(!loaded)throw Error('Bundled console font unavailable: '+font);
   await lab.locator('#research-add-data').click();
@@ -166,7 +170,7 @@ async function verifyConsoleLayouts(page,{reopen,expectExisting}){
   await panel.getByRole('button',{name:'Close Add data'}).click();
  }
  await composer.fill(initial);
- console.log(JSON.stringify({nativeConsoles:true,reopen,initialLayout:expected,threeLayouts:true,distinctWorkstations:true,alignedVectorDesk:true,bundledFonts:true,inlineData:true,retainedDraft:true}));
+ console.log(JSON.stringify({nativeConsoles:true,reopen,initialLayout:expected,fourLayouts:true,distinctWorkstations:true,alignedReferenceDesk:true,bundledFonts:true,inlineData:true,retainedDraft:true}));
 }
 
 async function runLabResearchNative(page,{reopen=false,expectExisting=false,expectLegacyPin=false,expectLauncher=false,expectTopicPanels=false,verifyPresentation=false,consoleLayoutsSupported=true}={}){
@@ -331,7 +335,7 @@ async function runLabResearchNative(page,{reopen=false,expectExisting=false,expe
   const subtopicId=await subtopic.getAttribute('data-r-prompt');
   const sequence=await page.locator('[data-r-thread-step]').evaluateAll(steps=>steps.map(step=>step.dataset.rThreadStep));
   if(sequence.length!==2||sequence[0]!==savedId||sequence[1]!==subtopicId)throw Error('The saved follow-up did not stay below its parent');
-  await page.locator('[data-layout-choice="vector"]').click();
+  await page.locator('[data-layout-choice="reference"]').click();
   const caption=page.locator('.console-result-caption');
   await caption.getByRole('heading',{name:followup}).waitFor();
   const previousSize=page.viewportSize()||await page.evaluate(()=>({width:innerWidth,height:innerHeight}));
