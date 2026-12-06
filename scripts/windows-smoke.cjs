@@ -53,6 +53,10 @@ let phase='launch';const watchdog=setTimeout(()=>{console.error('Native smoke ti
    if(!chart||chart.input.date!=='-001999-01-01'||chart.notes!=='Retained through Windows reinstall'||chart.input.ayan!=='lahiri')throw Error('Saved Charts did not survive Windows reinstall');
    const history=await page.evaluate(()=>JSON.parse(localStorage.getItem('jyotish-studio.history.v1')));if(!history.some(c=>c.input.date==='-001999-01-01'))throw Error('History did not survive reinstall');
   }
+  if(process.argv[4]==='verify'){
+   phase='chart tables and actions';
+   await require('./chart-tables-smoke.cjs')(page);
+  }
   phase='research';
   console.log('SMOKE native Research '+process.argv[4]);
   const baseline=process.argv[4]==='baseline';
