@@ -35,7 +35,20 @@ module.exports = async function verifyChartTables(page) {
     await panel.getByRole('button', { name: 'Back to chart tables' }).click();
   }
   await panel.getByRole('button', { name: 'Return to chart' }).click();
-  const reading = page.locator('[data-primary-reading]');
+  const chart = page.locator('.primary-reading');
+  const reading = chart.getByRole('combobox', { name: 'D1 chart view' });
+  await chart.hover({ position: { x: 40, y: 10 } });
+  const topIsClear = await reading.evaluate(select => {
+    const card = select.closest('.primary-reading').getBoundingClientRect();
+    return !select.matches(':open') && document.elementFromPoint(card.left + 40, card.top + 10) !== select;
+  });
+  assert.ok(topIsClear);
+  await reading.scrollIntoViewIfNeeded();
+  const centerIsClickable = await reading.evaluate(select => {
+    const label = select.closest('.reading-figure').querySelector('.chart-center-division').getBoundingClientRect();
+    return document.elementFromPoint(label.left + label.width / 2, label.top + label.height / 2) === select;
+  });
+  assert.ok(centerIsClickable);
   await reading.selectOption('Moon');
   assert.equal(await page.locator('.chart-center-name').first().textContent(), 'FROM MOON');
   await reading.selectOption('Chalit');
@@ -54,5 +67,5 @@ module.exports = async function verifyChartTables(page) {
   await choose('File', 'chart-image');
   assert.equal(await panel.locator('#image-details').isChecked(), false);
   await panel.getByRole('button', { name: 'Cancel' }).click();
-  console.log(JSON.stringify({ nativeChartTables: true, nativeReadingTools: true, tables: 8, bindus: 337, timeReset: true, privateImageDefault: true }));
+  console.log(JSON.stringify({ nativeChartTables: true, nativeReadingTools: true, nativeCenterReadingControl: true, tables: 8, bindus: 337, timeReset: true, privateImageDefault: true }));
 };
