@@ -56,6 +56,7 @@ let phase='launch';const watchdog=setTimeout(()=>{console.error('Native smoke ti
   if(process.argv[4]==='verify'){
    phase='chart tables and actions';
    await require('./chart-tables-smoke.cjs')(page);
+   await require('./research-ranking-smoke.cjs')(page);
   }
   phase='research';
   console.log('SMOKE native Research '+process.argv[4]);
