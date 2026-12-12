@@ -139,7 +139,7 @@ async function verifyConsoleLayouts(page,{reopen,expectExisting}){
  const composer=lab.locator('#research-question'),initial=await composer.inputValue();
  await composer.fill('Retain this console draft');
  for(const layout of ['vector','board','reference','classic']){
-  if(await layoutMenu.isVisible())await layoutMenu.click();
+  if(await layoutMenu.isVisible()&&!await page.locator(`[data-layout-choice="${layout}"]`).isVisible())await layoutMenu.click();
   await page.locator(`[data-layout-choice="${layout}"]`).click();
   await page.locator(`#research-workspace[data-lab-layout="${layout}"]`).waitFor();
   await lab.locator('.research-members #research-member-search').waitFor();
