@@ -131,12 +131,15 @@ async function runClassicResearchNative(page,{reopen=false,legacy=false,expectEx
 }
 
 async function verifyConsoleLayouts(page,{reopen,expectExisting}){
- const lab=page.locator('#research-workspace'), expected=expectExisting&&!reopen?'board':'classic';
- await lab.locator('.research-lab-layout,.station-bench').waitFor();
+ const lab=page.locator('#research-workspace'), expected=reopen?'classic':expectExisting?'board':'eclipse';
+ await lab.locator('.research-lab-layout,.station-bench,.ec-overview').waitFor();
+ const layoutMenu=page.locator('.ec-tools details:has([data-layout-choice]) summary');
+ if(expected==='eclipse')await layoutMenu.click();
  await page.locator(`[data-layout-choice="${expected}"][aria-pressed=true]`).waitFor();
  const composer=lab.locator('#research-question'),initial=await composer.inputValue();
  await composer.fill('Retain this console draft');
  for(const layout of ['vector','board','reference','classic']){
+  if(await layoutMenu.isVisible())await layoutMenu.click();
   await page.locator(`[data-layout-choice="${layout}"]`).click();
   await page.locator(`#research-workspace[data-lab-layout="${layout}"]`).waitFor();
   await lab.locator('.research-members #research-member-search').waitFor();
@@ -169,8 +172,14 @@ async function verifyConsoleLayouts(page,{reopen,expectExisting}){
   if(await panel.evaluate(el=>getComputedStyle(el.parentElement).position)==='fixed')throw Error('Console data editor is floating');
   await panel.getByRole('button',{name:'Close Add data'}).click();
  }
+ await page.locator('[data-layout-choice="eclipse"]').click();
+ await lab.locator('.ec-overview').waitFor();
+ await lab.locator('.ec-side .research-members').waitFor();
+ if(await composer.inputValue()!=='Retain this console draft')throw Error('Eclipse lost the question draft');
+ await layoutMenu.click();
+ await page.locator('[data-layout-choice="classic"]').click();
  await composer.fill(initial);
- console.log(JSON.stringify({nativeConsoles:true,reopen,initialLayout:expected,fourLayouts:true,distinctWorkstations:true,alignedReferenceDesk:true,bundledFonts:true,inlineData:true,retainedDraft:true}));
+ console.log(JSON.stringify({nativeConsoles:true,reopen,initialLayout:expected,fiveLayouts:true,distinctWorkstations:true,alignedReferenceDesk:true,bundledFonts:true,inlineData:true,retainedDraft:true}));
 }
 
 async function runLabResearchNative(page,{reopen=false,expectExisting=false,expectLegacyPin=false,expectLauncher=false,expectTopicPanels=false,verifyPresentation=false,consoleLayoutsSupported=true}={}){
@@ -285,6 +294,19 @@ async function runLabResearchNative(page,{reopen=false,expectExisting=false,expe
  if(await page.locator('.research-results [data-r-finding]').count()!==12)throw Error('Native Moon-sign distribution did not produce twelve categories');
  if(verifyPresentation){
   await verifyResearchWidth(page,'Research Lab results');
+  await page.locator('[data-layout-choice="eclipse"]').click();
+  await page.locator('.ec-wheel').waitFor();
+  const ranks=page.locator('button.ec-frequency');
+  if(await ranks.count()!==12)throw Error('Eclipse must retain all twelve signs');
+  await page.locator('[data-ec-style="bars"]').click();
+  await page.locator('.ec-register .ec-meter').first().waitFor();
+  await page.locator('button.ec-frequency:enabled').first().press('Enter');
+  await page.locator('.ec-scope[data-r-followup-count="1"]').waitFor();
+  await page.locator('.ec-side [data-r-action="clear-evidence"]').click();
+  await page.locator('.ec-tools details:has([data-layout-choice]) summary').click();
+  await page.locator('[data-layout-choice="classic"]').click();
+  await page.locator('.research-graph').first().waitFor();
+  console.log(JSON.stringify({nativeEclipse:true,restoredDataset:true,wheelAndBars:true,keyboardScope:true}));
   const plot=page.locator('.research-graph').first(),firstBar=plot.locator('.research-column').first();
   if(await plot.evaluate(el=>getComputedStyle(el).backgroundColor)!=='rgb(18, 17, 21)'||
      await firstBar.evaluate(el=>el.getBoundingClientRect().width)!==76)throw Error('Research graph defaults are not compact Observatory');
