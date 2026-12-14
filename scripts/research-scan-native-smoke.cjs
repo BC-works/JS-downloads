@@ -25,7 +25,9 @@ async function seedSourceScan(app, page) {
         personId, name, input: {
           name, date, time:'12:00:00', timeKnown:false, city:'Brooklyn', lat:40.6501, lon:-73.94958,
           tz:'America/New_York', source: {name:'Synthetic register', url:register, timeKnown:false,
-            reliability:'X', birthProfileCandidates:[{url, rank:i}]}
+            // This is a manual recheck of previously visited links. Unchecked links
+            // would start automatically on subject selection before the stop observer.
+            reliability:'X', birthProfileChecked:true, birthProfileCandidates:[{url, rank:i}]}
         }
       }));
       await addResearchCohortProject(store, {title:topicName, members, cohort:{
@@ -141,7 +143,20 @@ async function checkSourceScan(page, {reopen=false}={}) {
   await indicator.waitFor({timeout:45000});
   assert.equal(await dialog.isVisible(), false);
   await page.locator('[data-workspace=charts]').click();
-  await page.locator('.window-title .birth-check-status[data-state=complete]').waitFor({timeout:120000});
+  await page.locator('.desktop-toolbar').waitFor();
+  assert.equal(await indicator.count(),0,'Subject status leaked into Charts');
+  await page.waitForFunction(async id=>{
+    const store=await (await import('/research-storage.mjs')).createResearchStore();
+    try{
+      const project=await store.getProject(id);
+      const draft=await store.openBirthRecheckDraft(id,project.revision).get();
+      return draft?.proposals?.filter(row=>row.input.timeKnown).length===project.members.length;
+    }finally{store.close();}
+  },before.id,{timeout:120000,polling:500});
+  assert.equal(await indicator.count(),0,'Completed review leaked into Charts');
+  await page.locator('[data-workspace=research-lab]').click();
+  await page.locator('#research-workspace .birth-check-status[data-state=complete]').waitFor();
+  assert.equal(await page.locator('.desktop-chrome .birth-check-status').count(),0);
   assert.match(await indicator.innerText(), /18 changes to review/);
   await indicator.click();
   await dialog.waitFor();
