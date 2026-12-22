@@ -11,6 +11,26 @@ let phase='launch';const watchdog=setTimeout(()=>{console.error('Native smoke ti
   if(process.argv[4]==='verify'){
    phase='installed icon and About';
    await require('./studio-brand-smoke.cjs').verifyBrand(app,page,expectedVersion);
+   // Check the delivered key and code against the signed candidate before it is public.
+   const feed='staging/output/windows.json';
+   if(fs.existsSync(feed)){
+    phase='signed Windows update channel';
+    const result=await app.evaluate(async({app},text)=>{
+     const req=process.getBuiltinModule('node:module').createRequire(app.getAppPath()+'/package.json');
+     const config=req('./update-config.json'),{verifyEnvelope}=req('./update-verification.cjs');
+     const data=verifyEnvelope(text,config);
+     if(config.channel!=='windows-stable'||config.feed!=='https://raw.githubusercontent.com/BC-works/JS-downloads/main/updates/windows.json'||data.windows.version!==app.getVersion())throw Error('Installed Windows channel mismatch');
+     const altered=JSON.parse(text);
+     altered.payload=Buffer.from(JSON.stringify({...data,notes:['Untrusted']})).toString('base64');
+     let rejected=false;
+     try{verifyEnvelope(JSON.stringify(altered),config);}catch{rejected=true;}
+     if(!rejected)throw Error('Altered release passed verification');
+     return {version:data.windows.version,sha256:data.windows.sha256};
+    },fs.readFileSync(feed,'utf8'));
+    const release=JSON.parse(fs.readFileSync('staging/manifest.json','utf8'));
+    if(!release.assets.some(a=>a.name==='Jyotish-Studio-Setup-'+result.version+'.exe'&&a.sha256===result.sha256))throw Error('Signed installer mismatch');
+    console.log('SMOKE verified Windows update signature, version and installer hash',result);
+   }
   }
   if(['baseline','verify'].includes(process.argv[4])){
    phase='legacy encrypted model preferences';
