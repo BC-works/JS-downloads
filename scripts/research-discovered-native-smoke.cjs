@@ -175,7 +175,17 @@ async function verifyLiveCareerSearch(page){
  try{
   await page.locator('.research-cohort-example').waitFor({timeout:65000});
   await page.locator('#research-cohort-confirm').click();
-  await page.locator('#research-cohort-start').waitFor({timeout:300000});
+  // Public birthplace enrichment can take longer than five minutes for
+  // several thousand people. Log progress without changing the assertions.
+  const progress=setInterval(async()=>{
+   try{
+    const panel=await page.locator('.research-cohort').first().textContent({timeout:1000});
+    const status=panel?.match(/Checking published birthplaces [\d,–]+ of [\d,]+/);
+    if(status)console.log('SMOKE live import',status[0]);
+   }catch{}
+  },30000);
+  try{await page.locator('#research-cohort-start').waitFor({timeout:780000});}
+  finally{clearInterval(progress);}
   await page.locator('#research-cohort-start').click();
   await page.locator('#research-question').waitFor({timeout:60000});
  }catch(error){
