@@ -2,15 +2,17 @@
 
 Windows and Android installers are available from **[Releases](https://github.com/BC-works/JS-downloads/releases)**.
 
-- **Windows 10/11 x64** can use the [3.13.5 installer](https://github.com/BC-works/JS-downloads/releases/download/v3.13.5/Jyotish-Studio-Setup-3.13.5.exe). It runs with a standard user account and retains the existing Jyotish Studio Offline profile.
+- **Windows 10/11 x64** can use the [3.13.6 installer](https://github.com/BC-works/JS-downloads/releases/download/v3.13.6/Jyotish-Studio-Setup-3.13.6.exe). It runs with a standard user account and retains the existing Jyotish Studio Offline profile.
 - **Jyotish Studio for Android 8.0+** (Human Design preview) has a [1.3.0 APK](https://github.com/BC-works/JS-downloads/releases/download/android-hd-1.3.0/Jyotish-Studio.apk). Expand **Upagrahas** below the planetary positions and check **Show on chart** to display the points in teal.
 - **Jyotish Studio Next for Android 8.0+** uses the [3.13.2 APK](https://github.com/BC-works/JS-downloads/releases/download/v3.13.2/Jyotish-Studio-Next-Android.apk). Install it over Jyotish Studio Next to keep the app’s existing data. Use an up-to-date Android System WebView.
 
-**Moving to Windows 3.13.5**
-Close Jyotish Studio and run the installer once under the same Windows account. Leave the previous installation in place. Your Chart Library, History, research subjects and preferences use the same profile. Older versions cannot receive this release through the previous updater.
+**Windows updates**
 
-**Future Windows updates**
-The app checks at launch and every six hours while running. You can also choose **Help → App updates**. Review the release notes, download the update, then choose **Restart to install**.
+From version 3.13.5, choose **Help → App updates** or wait for the automatic check at launch and every six hours. Review the notes, download the update and choose **Restart to install**.
+
+On Windows version 3.13.4 or earlier, close Jyotish Studio and run the 3.13.6 installer once under the same Windows account. Leave the previous installation in place to keep your Chart Library, History, research subjects and settings.
+
+In 3.13.6, open **Upagrahas** beside **Planets** for the new table and chart. In **Chart Library**, select charts and choose **New group**, or open a group and choose **Add charts**.
 
 **Optional Human Design**
 Open **App settings → Charts and transits** and enable **Human Design**. Its tab appears beside Dashas. Select the Incarnation Cross, gates, channels or planetary values for offline explanations.
