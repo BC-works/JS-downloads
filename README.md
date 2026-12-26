@@ -2,17 +2,17 @@
 
 Windows and Android installers are available from **[Releases](https://github.com/BC-works/JS-downloads/releases)**.
 
-- **Windows 10/11 x64** can use the [3.13.6 installer](https://github.com/BC-works/JS-downloads/releases/download/v3.13.6/Jyotish-Studio-Setup-3.13.6.exe). It runs with a standard user account and retains the existing Jyotish Studio Offline profile.
-- **Jyotish Studio for Android 8.0+** (Human Design preview) has a [1.3.0 APK](https://github.com/BC-works/JS-downloads/releases/download/android-hd-1.3.0/Jyotish-Studio.apk). Expand **Upagrahas** below the planetary positions and check **Show on chart** to display the points in teal.
+- **Windows 10/11 x64** can use the [3.13.9 installer](https://github.com/BC-works/JS-downloads/releases/download/v3.13.9/Jyotish-Studio-Setup-3.13.9.exe). It runs with a standard user account and retains the existing Jyotish Studio Offline profile.
+- **Jyotish Studio for Android 8.0+** (Human Design preview) has a [1.3.3 APK](https://github.com/BC-works/JS-downloads/releases/download/android-hd-1.3.3/Jyotish-Studio.apk). Expand **Upagrahas** below the planetary positions and check **Show on chart** to display Gulika (Gk) and Mandi (Md).
 - **Jyotish Studio Next for Android 8.0+** uses the [3.13.2 APK](https://github.com/BC-works/JS-downloads/releases/download/v3.13.2/Jyotish-Studio-Next-Android.apk). Install it over Jyotish Studio Next to keep the app’s existing data. Use an up-to-date Android System WebView.
+
+On Windows 3.13.9 and Android preview 1.3.3, parentheses indicate retrograde motion. Jupiter appears as **(Ju)** when retrograde. Direct Uranus appears as **[Ur]** and retrograde Uranus as **(Ur)**. In crowded houses, smaller labels fit around the main planets. Read the positions of Gulika and Mandi from 0° at the left edge of the box to 30° at the right.
 
 **Windows updates**
 
 From version 3.13.5, choose **Help → App updates** or wait for the automatic check at launch and every six hours. Review the notes, download the update and choose **Restart to install**.
 
-On Windows version 3.13.4 or earlier, close Jyotish Studio and run the 3.13.6 installer once under the same Windows account. Leave the previous installation in place to keep your Chart Library, History, research subjects and settings.
-
-In 3.13.6, open **Upagrahas** beside **Planets** for the new table and chart. In **Chart Library**, select charts and choose **New group**, or open a group and choose **Add charts**.
+On Windows version 3.13.4 or earlier, close Jyotish Studio and run the 3.13.9 installer once under the same Windows account. Leave the previous installation in place to keep your Chart Library, History, research subjects and settings.
 
 **Optional Human Design**
 Open **App settings → Charts and transits** and enable **Human Design**. Its tab appears beside Dashas. Select the Incarnation Cross, gates, channels or planetary values for offline explanations.
@@ -21,7 +21,7 @@ Open **App settings → Charts and transits** and enable **Human Design**. Its t
 
 Choose the APK for the app you already have. The preview and Jyotish Studio Next keep separate libraries. Leave the app installed to keep your data.
 
-In preview 1.2.0 or later, choose **⋮ → Check for updates**. For preview 1.1, install the 1.3.0 APK over the existing app once. Android asks for confirmation before installing.
+In preview 1.2.0 or later, choose **⋮ → Check for updates**. For preview 1.1, install the 1.3.3 APK over the existing app once. Android asks for confirmation before installing.
 
 The world atlas and calculations work offline, including charts back to 2000 BCE and Lahiri Transit search through 2026 CE. Public-person lookup needs internet. Saved Charts and History stay on the device.
 
